@@ -1,9 +1,8 @@
 name: AhaMove NAK 30d Sync
 
 on:
-  schedule:
-    # 8:15, 10:15, ..., 22:15, 0:15 giờ VN (= 1:15 -> 17:15 UTC). GitHub có thể chạy trễ 5-20 phút.
-    - cron: '15 1-17/2 * * *'
+  # Lịch do cron-job.org kích hoạt (gọi API workflow_dispatch) lúc 8:15, 10:15, ..., 22:15, 0:15 giờ VN.
+  # Không dùng 'schedule' của GitHub vì hay trễ 5-20 phút.
   workflow_dispatch: # nút "Run workflow" để chạy tay
 
 # Không cho 2 lượt chạy chồng lên nhau
