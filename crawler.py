@@ -191,14 +191,14 @@ def get_with_retry(url, headers, config, base_url, tries=3):
     for i in range(tries):
         try:
             r = requests.get(url, headers=headers, timeout=30)
-            if r.status_code == 401 and not refreshed and (_login_info(config) or _refresh_info(config)):
+            if r.status_code == 401 and (_login_info(config) or _refresh_info(config)):
                 used = r.request.headers.get('Authorization')
                 with _TOKEN_LOCK:
                     if headers.get('Authorization') == used:
                         headers['Authorization'] = f"Bearer {get_fresh_token(config, base_url)}"
                 refreshed = True
                 r = requests.get(url, headers=headers, timeout=30)
-            if r.status_code == 200 or r.status_code in (401, 403):
+            if r.status_code == 200 or (r.status_code in (401, 403) and i == tries - 1):
                 return r
             last = f"HTTP {r.status_code}: {r.text[:100]}"
         except Exception as e:
