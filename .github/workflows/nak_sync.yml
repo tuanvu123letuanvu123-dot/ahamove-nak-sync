@@ -1,0 +1,35 @@
+name: AhaMove NAK 30d Sync
+
+on:
+  schedule:
+    # 8:15, 10:15, ..., 22:15, 0:15 giờ VN (= 1:15 -> 17:15 UTC). GitHub có thể chạy trễ 5-20 phút.
+    - cron: '15 1-17/2 * * *'
+  workflow_dispatch: # nút "Run workflow" để chạy tay
+
+# Không cho 2 lượt chạy chồng lên nhau
+concurrency:
+  group: nak-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Crawl NAK & sync Google Sheet
+        env:
+          AHAMOVE_LOGIN: ${{ secrets.AHAMOVE_LOGIN }}     # JSON: {"mobile": "...", "passcode": "...", "imei": "..."}
+          AHAMOVE_REFRESH: ${{ secrets.AHAMOVE_REFRESH }} # (không bắt buộc) dự phòng khi đăng nhập passcode lỗi
+          SHEET_WEBHOOK: ${{ secrets.SHEET_WEBHOOK }}     # link Apps Script của sheet "OE| Nak performance"
+          TZ: Asia/Ho_Chi_Minh
+        run: python -u crawler.py

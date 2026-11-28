@@ -1,0 +1,9 @@
+# KHÔNG BAO GIỜ đưa config.json (chứa passcode/token) lên GitHub
+config.json
+*.key
+.env
+data/
+*.log
+.last_run
+__pycache__/
+.DS_Store
