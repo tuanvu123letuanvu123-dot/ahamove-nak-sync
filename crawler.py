@@ -469,7 +469,7 @@ def run_crawler():
     if not token:
         raise RuntimeError("Thiếu token hoặc refresh_token trong config.json / biến môi trường")
 
-    lookback_days = config.get('lookback_days', 30)
+    lookback_days = config.get('lookback_days', 33)
     chunk_days = config.get('chunk_days', 3)
     pickup_vendor_filter = (config.get('pickup_vendor_filter') or 'nak').strip().lower()
     page_limit = config.get('page_limit', 100)
